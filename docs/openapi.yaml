@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: RideFlow API
+  version: 1.0.0
+  description: |
+    Ride-hailing API for riders, drivers, and admins.
+    Authoritative fares are calculated on the server. Ride assignment uses an atomic update so only one driver can accept a request.
+servers:
+  - url: http://localhost:4000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+    PlaceInput:
+      type: object
+      properties:
+        address: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        placeId: { type: string }
+paths:
+  /api/health:
+    get:
+      summary: Service health and which integrations are configured
+      responses:
+        '200':
+          description: Health payload
+  /api/auth/register:
+    post:
+      summary: Register a rider or driver
+  /api/auth/login:
+    post:
+      summary: Login and receive an access token plus refresh cookie
+  /api/auth/refresh:
+    post:
+      summary: Rotate the refresh session
+  /api/fares/estimate:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Estimate every active ride category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pickup: { $ref: '#/components/schemas/PlaceInput' }
+                destination: { $ref: '#/components/schemas/PlaceInput' }
+                couponCode: { type: string }
+  /api/rides:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create a ride and start dispatch. Client prices are ignored.
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List rides visible to the current user
+  /api/rides/{id}/accept:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Atomically accept a pending offer
+  /api/rides/{id}/start:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Start a trip after the rider PIN matches
+  /api/rides/{id}/complete:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Complete a trip and create the final payment
+  /api/payments/webhook:
+    post:
+      summary: Stripe webhook. Requires a verified signature.
+  /api/admin/overview:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Admin dashboard counts

@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+client/.env
+server/.env
+server/uploads/*
+!server/uploads/.gitkeep
+coverage
+.DS_Store
+*.log
+npm-debug.log*
