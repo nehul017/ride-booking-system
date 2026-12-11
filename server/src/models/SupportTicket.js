@@ -7,7 +7,7 @@ const ticketMessageSchema = new mongoose.Schema(
     body: { type: String, required: true, maxlength: 2000 },
     createdAt: { type: Date, default: Date.now },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const supportTicketSchema = new mongoose.Schema(
@@ -20,7 +20,7 @@ const supportTicketSchema = new mongoose.Schema(
     priority: { type: String, enum: ['low', 'normal', 'high'], default: 'normal' },
     messages: { type: [ticketMessageSchema], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const SupportTicket = mongoose.model('SupportTicket', supportTicketSchema);

@@ -18,7 +18,8 @@ export const env = {
   jwtAccessExpires: process.env.JWT_ACCESS_EXPIRES || '15m',
   jwtRefreshExpires: process.env.JWT_REFRESH_EXPIRES || '7d',
   exposeDevTokens: process.env.EXPOSE_DEV_TOKENS === 'true' && nodeEnv !== 'production',
-  paymentProvider: process.env.PAYMENT_PROVIDER || (process.env.STRIPE_SECRET_KEY ? 'stripe' : 'dev'),
+  paymentProvider:
+    process.env.PAYMENT_PROVIDER || (process.env.STRIPE_SECRET_KEY ? 'stripe' : 'dev'),
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
   googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
@@ -35,7 +36,9 @@ export const env = {
 
 export function assertEnv() {
   if (env.nodeEnv !== 'production') return;
-  const weak = [env.jwtAccessSecret, env.jwtRefreshSecret].some((secret) => secret.startsWith('dev-only-'));
+  const weak = [env.jwtAccessSecret, env.jwtRefreshSecret].some((secret) =>
+    secret.startsWith('dev-only-'),
+  );
   if (weak) {
     throw new Error('Set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET before running in production.');
   }

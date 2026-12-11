@@ -43,7 +43,10 @@ export const estimateFare = asyncHandler(async (req, res) => {
     pickup,
     destination,
     route,
-    surge: { enabled: quote.settings.surgeEnabled, multiplier: quote.settings.surgeEnabled ? quote.settings.surgeMultiplier : 1 },
+    surge: {
+      enabled: quote.settings.surgeEnabled,
+      multiplier: quote.settings.surgeEnabled ? quote.settings.surgeMultiplier : 1,
+    },
     currency: quote.settings.currency,
     categories: quote.categories,
   });
@@ -73,7 +76,11 @@ export const listRides = asyncHandler(async (req, res) => {
   if (req.user.role === 'driver') filter.driver = req.user.id;
   if (req.query.status) filter.status = String(req.query.status);
   const [items, total] = await Promise.all([
-    Ride.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('vehicle', 'make model color plate category'),
+    Ride.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('vehicle', 'make model color plate category'),
     Ride.countDocuments(filter),
   ]);
   const data = await Promise.all(items.map((ride) => presentRide(ride, req.user)));
@@ -83,12 +90,16 @@ export const listRides = asyncHandler(async (req, res) => {
 export const pendingOffers = asyncHandler(async (req, res) => {
   const rides = await Ride.find({
     status: 'searching',
-    offers: { $elemMatch: { driver: req.user.id, status: 'pending', expiresAt: { $gt: new Date() } } },
+    offers: {
+      $elemMatch: { driver: req.user.id, status: 'pending', expiresAt: { $gt: new Date() } },
+    },
   }).populate('rider', 'firstName');
   sendOk(
     res,
     rides.map((ride) => {
-      const offer = ride.offers.find((item) => String(item.driver) === req.user.id && item.status === 'pending');
+      const offer = ride.offers.find(
+        (item) => String(item.driver) === req.user.id && item.status === 'pending',
+      );
       return {
         rideId: ride.id,
         category: ride.category,
@@ -112,7 +123,7 @@ export const pendingOffers = asyncHandler(async (req, res) => {
         rider: { firstName: ride.rider?.firstName || 'Rider' },
         expiresAt: offer?.expiresAt,
       };
-    })
+    }),
   );
 });
 
@@ -133,12 +144,20 @@ export const getRide = asyncHandler(async (req, res) => {
 });
 
 export const cancel = asyncHandler(async (req, res) => {
-  const result = await cancelRide({ rideId: req.params.id, actor: req.user, reason: req.body.reason });
+  const result = await cancelRide({
+    rideId: req.params.id,
+    actor: req.user,
+    reason: req.body.reason,
+  });
   await audit(req, 'ride.cancel', 'Ride', req.params.id, { reason: req.body.reason });
   sendOk(res, {
     ride: await presentRide(result.ride, req.user),
     payment: result.payment
-      ? { id: result.payment.payment.id, provider: result.payment.provider, clientSecret: result.payment.clientSecret }
+      ? {
+          id: result.payment.payment.id,
+          provider: result.payment.provider,
+          clientSecret: result.payment.clientSecret,
+        }
       : null,
   });
 });
@@ -206,7 +225,8 @@ export const getReceipt = asyncHandler(async (req, res) => {
 
 export const createReview = asyncHandler(async (req, res) => {
   const ride = await Ride.findById(req.body.rideId);
-  if (!ride || ride.status !== 'completed') throw new ApiError(409, 'You can review a completed ride');
+  if (!ride || ride.status !== 'completed')
+    throw new ApiError(409, 'You can review a completed ride');
   const isRider = req.user.role === 'rider' && String(ride.rider) === req.user.id;
   const isDriver = req.user.role === 'driver' && String(ride.driver) === req.user.id;
   if (!isRider && !isDriver) throw new ApiError(403, 'You were not on this ride');

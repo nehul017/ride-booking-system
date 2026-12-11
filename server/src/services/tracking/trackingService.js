@@ -28,7 +28,7 @@ export async function updateDriverLocation(driverId, { lat, lng, heading = 0, sp
         isOnline: profile.isOnline,
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, new: true },
   );
 
   const payload = {
@@ -43,7 +43,11 @@ export async function updateDriverLocation(driverId, { lat, lng, heading = 0, sp
   ioRef?.to('admin:live').emit('admin:driver-location-update', payload);
 
   if (profile.activeRide) {
-    const ride = await Ride.findOne({ _id: profile.activeRide, driver: driverId, status: { $in: ['accepted', 'arrived', 'in_progress'] } });
+    const ride = await Ride.findOne({
+      _id: profile.activeRide,
+      driver: driverId,
+      status: { $in: ['accepted', 'arrived', 'in_progress'] },
+    });
     if (ride) {
       ride.trail.push({ coordinates: [longitude, latitude], recordedAt: new Date() });
       if (ride.trail.length > 600) ride.trail = ride.trail.slice(-600);
@@ -51,7 +55,13 @@ export async function updateDriverLocation(driverId, { lat, lng, heading = 0, sp
       const update = { rideId: String(ride._id), ...payload };
       ioRef?.to(`ride:${ride._id}`).emit('ride:location-updated', update);
       ioRef?.to(`user:${ride.rider}`).emit('ride:location-updated', update);
-      ioRef?.to('admin:live').emit('admin:live-ride-update', { rideId: String(ride._id), location: payload, status: ride.status });
+      ioRef
+        ?.to('admin:live')
+        .emit('admin:live-ride-update', {
+          rideId: String(ride._id),
+          location: payload,
+          status: ride.status,
+        });
     }
   }
 

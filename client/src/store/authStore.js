@@ -11,7 +11,11 @@ export const useAuth = create((set) => ({
       const { data } = await api.post('/auth/refresh');
       setAccessToken(data.data.accessToken);
       const me = await api.get('/auth/me');
-      set({ user: me.data.data.user, profile: me.data.data.driver || me.data.data.rider || me.data.data.admin || null, ready: true });
+      set({
+        user: me.data.data.user,
+        profile: me.data.data.driver || me.data.data.rider || me.data.data.admin || null,
+        ready: true,
+      });
       connectSocket();
     } catch {
       setAccessToken('');
@@ -25,7 +29,10 @@ export const useAuth = create((set) => ({
   },
   async refreshMe() {
     const me = await api.get('/auth/me');
-    set({ user: me.data.data.user, profile: me.data.data.driver || me.data.data.rider || me.data.data.admin || null });
+    set({
+      user: me.data.data.user,
+      profile: me.data.data.driver || me.data.data.rider || me.data.data.admin || null,
+    });
   },
   async logout() {
     try {

@@ -1,5 +1,10 @@
 import { env } from '../../config/env.js';
-import { estimateDurationSeconds, haversineMeters, interpolatePath, isValidCoord } from '../../utils/geo.js';
+import {
+  estimateDurationSeconds,
+  haversineMeters,
+  interpolatePath,
+  isValidCoord,
+} from '../../utils/geo.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { searchLocalPlaces } from './places.js';
 
@@ -36,7 +41,11 @@ function decodePolyline(encoded) {
 }
 
 export async function searchPlaces(query) {
-  if (!query || query.trim().length < 2) return { provider: env.googleMapsApiKey ? 'google' : 'local', places: searchLocalPlaces(query || '') };
+  if (!query || query.trim().length < 2)
+    return {
+      provider: env.googleMapsApiKey ? 'google' : 'local',
+      places: searchLocalPlaces(query || ''),
+    };
   if (!env.googleMapsApiKey) {
     return { provider: 'local', places: searchLocalPlaces(query) };
   }
@@ -48,7 +57,11 @@ export async function searchPlaces(query) {
   const response = await fetch(url);
   const payload = await response.json();
   if (payload.status !== 'OK' && payload.status !== 'ZERO_RESULTS') {
-    return { provider: 'local', places: searchLocalPlaces(query), warning: payload.error_message || payload.status };
+    return {
+      provider: 'local',
+      places: searchLocalPlaces(query),
+      warning: payload.error_message || payload.status,
+    };
   }
   const places = (payload.predictions || []).slice(0, 6).map((item) => ({
     id: item.place_id,
@@ -83,7 +96,7 @@ export async function resolvePlace(place) {
     };
   }
   const match = searchLocalPlaces(place.address || place.name || place.id || '').find(
-    (item) => item.id === place.id || item.address === place.address
+    (item) => item.id === place.id || item.address === place.address,
   );
   if (!match) throw new ApiError(400, 'Choose a location from search results');
   return { address: match.address, lat: match.lat, lng: match.lng };

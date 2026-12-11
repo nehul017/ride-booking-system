@@ -5,7 +5,7 @@ const refreshSessionSchema = new mongoose.Schema(
     jti: { type: String, required: true },
     expiresAt: { type: Date, required: true },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const userSchema = new mongoose.Schema(
@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema(
     refreshSessions: { type: [refreshSessionSchema], select: false, default: [] },
     status: { type: String, enum: ['active', 'suspended'], default: 'active', index: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 userSchema.index({ phone: 1 }, { unique: true, sparse: true });

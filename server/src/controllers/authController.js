@@ -7,7 +7,14 @@ import { sendEmail, sendSms } from '../services/mailer.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendOk } from '../utils/apiResponse.js';
-import { hashToken, randomOtp, randomToken, signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/tokens.js';
+import {
+  hashToken,
+  randomOtp,
+  randomToken,
+  signAccessToken,
+  signRefreshToken,
+  verifyRefreshToken,
+} from '../utils/tokens.js';
 import { env } from '../config/env.js';
 import { audit } from '../services/audit.js';
 
@@ -35,7 +42,9 @@ function publicUser(user) {
 
 async function issueSession(res, user) {
   const jti = randomToken(16);
-  const sessions = (user.refreshSessions || []).filter((session) => session.expiresAt > new Date()).slice(-4);
+  const sessions = (user.refreshSessions || [])
+    .filter((session) => session.expiresAt > new Date())
+    .slice(-4);
   sessions.push({ jti, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) });
   user.refreshSessions = sessions;
   await user.save();
@@ -79,18 +88,21 @@ export const register = asyncHandler(async (req, res) => {
       },
     },
     undefined,
-    201
+    201,
   );
 });
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password, portal } = req.body;
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash +refreshSessions');
+  const user = await User.findOne({ email: email.toLowerCase() }).select(
+    '+passwordHash +refreshSessions',
+  );
   if (!user) throw new ApiError(401, 'Invalid email or password');
   const match = await bcrypt.compare(password, user.passwordHash);
   if (!match) throw new ApiError(401, 'Invalid email or password');
   if (user.status !== 'active') throw new ApiError(403, 'This account is suspended');
-  if (portal && user.role !== portal) throw new ApiError(403, `Use the ${user.role} sign-in page for this account`);
+  if (portal && user.role !== portal)
+    throw new ApiError(403, `Use the ${user.role} sign-in page for this account`);
   const accessToken = await issueSession(res, user);
   await audit(req, 'auth.login', 'User', user._id, { role: user.role });
   sendOk(res, { accessToken, user: publicUser(user) });
@@ -107,7 +119,9 @@ export const refresh = asyncHandler(async (req, res) => {
   }
   const user = await User.findById(payload.sub).select('+refreshSessions');
   if (!user || user.status !== 'active') throw new ApiError(401, 'Invalid refresh token');
-  const session = user.refreshSessions.find((item) => item.jti === payload.jti && item.expiresAt > new Date());
+  const session = user.refreshSessions.find(
+    (item) => item.jti === payload.jti && item.expiresAt > new Date(),
+  );
   if (!session) throw new ApiError(401, 'Session expired');
   user.refreshSessions = user.refreshSessions.filter((item) => item.jti !== payload.jti);
   const accessToken = await issueSession(res, user);
@@ -119,7 +133,10 @@ export const logout = asyncHandler(async (req, res) => {
   if (token) {
     try {
       const payload = verifyRefreshToken(token);
-      await User.updateOne({ _id: payload.sub }, { $pull: { refreshSessions: { jti: payload.jti } } });
+      await User.updateOne(
+        { _id: payload.sub },
+        { $pull: { refreshSessions: { jti: payload.jti } } },
+      );
     } catch {
       // Ignore invalid cookies on logout.
     }
@@ -132,7 +149,8 @@ export const me = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) throw new ApiError(404, 'User not found');
   const extra = {};
-  if (user.role === 'driver') extra.driver = await DriverProfile.findOne({ user: user._id }).populate('vehicle');
+  if (user.role === 'driver')
+    extra.driver = await DriverProfile.findOne({ user: user._id }).populate('vehicle');
   if (user.role === 'rider') extra.rider = await RiderProfile.findOne({ user: user._id });
   if (user.role === 'admin') extra.admin = await Admin.findOne({ user: user._id });
   sendOk(res, { user: publicUser(user), ...extra });
@@ -180,7 +198,9 @@ export const verifyPhone = asyncHandler(async (req, res) => {
 });
 
 export const forgotPassword = asyncHandler(async (req, res) => {
-  const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+resetTokenHash');
+  const user = await User.findOne({ email: req.body.email.toLowerCase() }).select(
+    '+resetTokenHash',
+  );
   const response = { sent: true };
   if (user) {
     const token = randomToken(24);

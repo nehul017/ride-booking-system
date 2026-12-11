@@ -30,7 +30,10 @@ function SchematicMap({ pickup, destination, driver, path }) {
       height - pad - ((lat - box.minLat) / spanLat) * (height - pad * 2),
     ];
   }
-  const line = (path?.length ? path : points).map(project).map((pair) => pair.join(',')).join(' ');
+  const line = (path?.length ? path : points)
+    .map(project)
+    .map((pair) => pair.join(','))
+    .join(' ');
   const pickupPoint = pickup ? project([pickup.lng, pickup.lat]) : null;
   const dropPoint = destination ? project([destination.lng, destination.lat]) : null;
   const driverPoint = driver?.lng != null ? project([driver.lng, driver.lat]) : null;
@@ -44,13 +47,35 @@ function SchematicMap({ pickup, destination, driver, path }) {
           </pattern>
         </defs>
         <rect width={width} height={height} fill="url(#grid)" />
-        {line ? <polyline points={line} fill="none" stroke="#0f766e" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /> : null}
-        {pickupPoint ? <circle cx={pickupPoint[0]} cy={pickupPoint[1]} r="9" fill="#101828" /> : null}
+        {line ? (
+          <polyline
+            points={line}
+            fill="none"
+            stroke="#0f766e"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : null}
+        {pickupPoint ? (
+          <circle cx={pickupPoint[0]} cy={pickupPoint[1]} r="9" fill="#101828" />
+        ) : null}
         {dropPoint ? <circle cx={dropPoint[0]} cy={dropPoint[1]} r="9" fill="#0f766e" /> : null}
-        {driverPoint ? <circle cx={driverPoint[0]} cy={driverPoint[1]} r="11" fill="#ffffff" stroke="#101828" strokeWidth="4" /> : null}
+        {driverPoint ? (
+          <circle
+            cx={driverPoint[0]}
+            cy={driverPoint[1]}
+            r="11"
+            fill="#ffffff"
+            stroke="#101828"
+            strokeWidth="4"
+          />
+        ) : null}
       </svg>
       <div className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-600">
-        {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? 'Google Maps' : 'Route preview · add a Google Maps key for live tiles'}
+        {import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+          ? 'Google Maps'
+          : 'Route preview · add a Google Maps key for live tiles'}
       </div>
     </div>
   );
@@ -66,7 +91,13 @@ function GoogleMap({ pickup, destination, driver, path }) {
     function draw() {
       if (cancelled || !ref.current || !window.google?.maps) return;
       const center = pickup ? { lat: pickup.lat, lng: pickup.lng } : { lat: 40.758, lng: -73.9855 };
-      if (!mapRef.current) mapRef.current = new window.google.maps.Map(ref.current, { center, zoom: 13, disableDefaultUI: true, zoomControl: true });
+      if (!mapRef.current)
+        mapRef.current = new window.google.maps.Map(ref.current, {
+          center,
+          zoom: 13,
+          disableDefaultUI: true,
+          zoomControl: true,
+        });
       const map = mapRef.current;
       map.__markers?.forEach((marker) => marker.setMap(null));
       map.__line?.setMap(null);

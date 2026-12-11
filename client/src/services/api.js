@@ -24,11 +24,19 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config;
     const url = original?.url || '';
-    if (error.response?.status === 401 && !original._retry && !url.includes('/auth/login') && !url.includes('/auth/refresh') && !url.includes('/auth/register')) {
+    if (
+      error.response?.status === 401 &&
+      !original._retry &&
+      !url.includes('/auth/login') &&
+      !url.includes('/auth/refresh') &&
+      !url.includes('/auth/register')
+    ) {
       original._retry = true;
-      refreshing = refreshing || api.post('/auth/refresh').finally(() => {
-        refreshing = null;
-      });
+      refreshing =
+        refreshing ||
+        api.post('/auth/refresh').finally(() => {
+          refreshing = null;
+        });
       try {
         const { data } = await refreshing;
         setAccessToken(data.data.accessToken);
@@ -39,7 +47,7 @@ api.interceptors.response.use(
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export function errorMessage(error, fallback = 'Something went wrong') {

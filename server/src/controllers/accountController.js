@@ -11,7 +11,11 @@ import { Notification } from '../models/Notification.js';
 import { SupportTicket } from '../models/SupportTicket.js';
 import { Review } from '../models/Review.js';
 import { env } from '../config/env.js';
-import { addDevPaymentMethod, listSavedMethods, paymentMode } from '../services/payment/paymentService.js';
+import {
+  addDevPaymentMethod,
+  listSavedMethods,
+  paymentMode,
+} from '../services/payment/paymentService.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendOk } from '../utils/apiResponse.js';
@@ -39,7 +43,9 @@ export const addFavorite = asyncHandler(async (req, res) => {
 
 export const removeFavorite = asyncHandler(async (req, res) => {
   const profile = await RiderProfile.findOne({ user: req.user.id });
-  profile.favoriteLocations = profile.favoriteLocations.filter((item) => String(item._id) !== req.params.id);
+  profile.favoriteLocations = profile.favoriteLocations.filter(
+    (item) => String(item._id) !== req.params.id,
+  );
   await profile.save();
   sendOk(res, profile.favoriteLocations);
 });
@@ -73,7 +79,9 @@ export const saveVehicle = asyncHandler(async (req, res) => {
     seats: req.body.seats || (req.body.category === 'suv' ? 6 : 4),
   };
   const vehicle = profile.vehicle
-    ? await Vehicle.findOneAndUpdate({ _id: profile.vehicle, driver: req.user.id }, payload, { new: true })
+    ? await Vehicle.findOneAndUpdate({ _id: profile.vehicle, driver: req.user.id }, payload, {
+        new: true,
+      })
     : await Vehicle.create(payload);
   profile.vehicle = vehicle._id;
   if (profile.verificationStatus === 'approved') {
@@ -99,7 +107,11 @@ export const uploadDocument = asyncHandler(async (req, res) => {
   const uploaded = DOC_TYPES.every((key) => profile.documents[key]?.filename);
   if (uploaded && profile.verificationStatus === 'rejected') profile.verificationStatus = 'pending';
   await profile.save();
-  sendOk(res, { type, status: profile.documents[type].status, verificationStatus: profile.verificationStatus });
+  sendOk(res, {
+    type,
+    status: profile.documents[type].status,
+    verificationStatus: profile.verificationStatus,
+  });
 });
 
 export const downloadDocument = asyncHandler(async (req, res) => {
@@ -109,7 +121,8 @@ export const downloadDocument = asyncHandler(async (req, res) => {
   const doc = profile?.documents?.[type];
   if (!doc?.filename) throw new ApiError(404, 'Document not uploaded');
   const filePath = path.resolve(env.uploadDir, path.basename(doc.filename));
-  if (!filePath.startsWith(env.uploadDir) || !fs.existsSync(filePath)) throw new ApiError(404, 'File missing');
+  if (!filePath.startsWith(env.uploadDir) || !fs.existsSync(filePath))
+    throw new ApiError(404, 'File missing');
   res.sendFile(filePath);
 });
 
@@ -117,13 +130,16 @@ export const setAvailability = asyncHandler(async (req, res) => {
   const profile = await DriverProfile.findOne({ user: req.user.id }).populate('vehicle');
   if (!profile) throw new ApiError(404, 'Driver profile not found');
   if (req.body.online) {
-    if (profile.verificationStatus !== 'approved') throw new ApiError(403, 'Your account is waiting for admin approval');
-    if (!profile.vehicle || profile.vehicle.status !== 'active') throw new ApiError(400, 'Add an active vehicle before going online');
-    if (req.body.lat == null || req.body.lng == null) throw new ApiError(400, 'A current location is required to go online');
+    if (profile.verificationStatus !== 'approved')
+      throw new ApiError(403, 'Your account is waiting for admin approval');
+    if (!profile.vehicle || profile.vehicle.status !== 'active')
+      throw new ApiError(400, 'Add an active vehicle before going online');
+    if (req.body.lat == null || req.body.lng == null)
+      throw new ApiError(400, 'A current location is required to go online');
     await DriverLocation.findOneAndUpdate(
       { driver: req.user.id },
       { $set: { location: toPoint(req.body.lng, req.body.lat), isOnline: true } },
-      { upsert: true }
+      { upsert: true },
     );
   } else if (profile.activeRide) {
     throw new ApiError(409, 'Finish or cancel your active ride before going offline');
@@ -137,7 +153,9 @@ export const setAvailability = asyncHandler(async (req, res) => {
 
 export const earnings = asyncHandler(async (req, res) => {
   const profile = await DriverProfile.findOne({ user: req.user.id });
-  const rides = await Ride.find({ driver: req.user.id, status: 'completed' }).sort({ completedAt: -1 }).limit(200);
+  const rides = await Ride.find({ driver: req.user.id, status: 'completed' })
+    .sort({ completedAt: -1 })
+    .limit(200);
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfWeek = new Date(startOfDay);
@@ -148,21 +166,31 @@ export const earnings = asyncHandler(async (req, res) => {
       .filter((ride) => ride.completedAt >= date)
       .reduce((total, ride) => total + (ride.finalFare?.driverEarningsCents || 0), 0);
   const payouts = await Payout.find({ driver: req.user.id }).sort({ createdAt: -1 }).limit(20);
-  const paidOut = payouts.filter((item) => item.status === 'paid').reduce((total, item) => total + item.amountCents, 0);
+  const paidOut = payouts
+    .filter((item) => item.status === 'paid')
+    .reduce((total, item) => total + item.amountCents, 0);
   sendOk(res, {
     lifetimeEarningsCents: profile?.lifetimeEarningsCents || 0,
     todayCents: sumSince(startOfDay),
     weekCents: sumSince(startOfWeek),
     monthCents: sumSince(startOfMonth),
     paidOutCents: paidOut,
-    availableCents: Math.max(0, (profile?.lifetimeEarningsCents || 0) - paidOut - payouts.filter((item) => item.status === 'pending').reduce((t, i) => t + i.amountCents, 0)),
+    availableCents: Math.max(
+      0,
+      (profile?.lifetimeEarningsCents || 0) -
+        paidOut -
+        payouts.filter((item) => item.status === 'pending').reduce((t, i) => t + i.amountCents, 0),
+    ),
     payouts,
     trips: rides.length,
   });
 });
 
 export const myReviews = asyncHandler(async (req, res) => {
-  const reviews = await Review.find({ reviewee: req.user.id }).sort({ createdAt: -1 }).limit(50).populate('reviewer', 'firstName');
+  const reviews = await Review.find({ reviewee: req.user.id })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .populate('reviewer', 'firstName');
   sendOk(res, reviews);
 });
 
@@ -180,7 +208,7 @@ export const markNotificationRead = asyncHandler(async (req, res) => {
   const item = await Notification.findOneAndUpdate(
     { _id: req.params.id, user: req.user.id },
     { readAt: new Date() },
-    { new: true }
+    { new: true },
   );
   if (!item) throw new ApiError(404, 'Notification not found');
   sendOk(res, item);

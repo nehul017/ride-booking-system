@@ -21,7 +21,9 @@ function emitRide(ride, event, payload) {
   ioRef?.to(`ride:${ride._id}`).emit(event, payload);
   ioRef?.to(`user:${ride.rider}`).emit(event, payload);
   if (ride.driver) ioRef?.to(`user:${ride.driver}`).emit(event, payload);
-  ioRef?.to('admin:live').emit('admin:live-ride-update', { rideId: String(ride._id), status: ride.status, ...payload });
+  ioRef
+    ?.to('admin:live')
+    .emit('admin:live-ride-update', { rideId: String(ride._id), status: ride.status, ...payload });
 }
 
 export async function presentRide(ride, viewer, { includePin = false } = {}) {
@@ -42,7 +44,11 @@ export async function presentRide(ride, viewer, { includePin = false } = {}) {
 
   const data = fresh.toObject();
   delete data.otpHash;
-  if (!(viewer.role === 'rider' && viewer.id === riderId && ['accepted', 'arrived'].includes(fresh.status))) {
+  if (!(
+    viewer.role === 'rider' &&
+    viewer.id === riderId &&
+    ['accepted', 'arrived'].includes(fresh.status)
+  )) {
     delete data.startPin;
   }
   if (viewer.role !== 'admin') delete data.offers;
@@ -52,7 +58,14 @@ export async function presentRide(ride, viewer, { includePin = false } = {}) {
   return data;
 }
 
-export async function createRideForRider({ riderId, pickup, destination, route, category, couponCode }) {
+export async function createRideForRider({
+  riderId,
+  pickup,
+  destination,
+  route,
+  category,
+  couponCode,
+}) {
   const existing = await Ride.findOne({ rider: riderId, status: { $in: ACTIVE_RIDE_STATUSES } });
   if (existing) throw new ApiError(409, 'You already have an active ride');
 
@@ -68,7 +81,7 @@ export async function createRideForRider({ riderId, pickup, destination, route, 
     appliedCoupon = await Coupon.findOneAndUpdate(
       { _id: quote.coupon._id, active: true, usedCount: { $lt: quote.coupon.usageLimit } },
       { $inc: { usedCount: 1 } },
-      { new: true }
+      { new: true },
     );
     if (!appliedCoupon) throw new ApiError(400, 'Promo code has reached its usage limit');
   }
@@ -76,7 +89,10 @@ export async function createRideForRider({ riderId, pickup, destination, route, 
   const ride = await Ride.create({
     rider: riderId,
     pickup: { address: pickup.address, location: toPoint(pickup.lng, pickup.lat) },
-    destination: { address: destination.address, location: toPoint(destination.lng, destination.lat) },
+    destination: {
+      address: destination.address,
+      location: toPoint(destination.lng, destination.lat),
+    },
     category,
     status: 'searching',
     distanceMeters: route.distanceMeters,
@@ -96,13 +112,18 @@ export async function cancelRide({ rideId, actor, reason }) {
   const isDriver = actor.role === 'driver' && String(ride.driver) === actor.id;
   const isAdmin = actor.role === 'admin';
   if (!isRider && !isDriver && !isAdmin) throw new ApiError(403, 'You cannot cancel this ride');
-  if (isRider && !riderCanCancel(ride.status)) throw new ApiError(409, 'This ride can no longer be cancelled');
-  if (isDriver && !driverCanCancel(ride.status)) throw new ApiError(409, 'This ride can no longer be cancelled');
-  if (!reason || reason.trim().length < 3) throw new ApiError(400, 'A cancellation reason is required');
+  if (isRider && !riderCanCancel(ride.status))
+    throw new ApiError(409, 'This ride can no longer be cancelled');
+  if (isDriver && !driverCanCancel(ride.status))
+    throw new ApiError(409, 'This ride can no longer be cancelled');
+  if (!reason || reason.trim().length < 3)
+    throw new ApiError(400, 'A cancellation reason is required');
 
   assertTransition(ride.status, 'cancelled');
   const previous = ride.status;
-  const pendingDrivers = ride.offers.filter((offer) => offer.status === 'pending').map((offer) => offer.driver);
+  const pendingDrivers = ride.offers
+    .filter((offer) => offer.status === 'pending')
+    .map((offer) => offer.driver);
   ride.status = 'cancelled';
   ride.cancelReason = reason.trim();
   ride.cancelledBy = isAdmin ? 'admin' : isDriver ? 'driver' : 'rider';
@@ -115,10 +136,15 @@ export async function cancelRide({ rideId, actor, reason }) {
 
   if (ride.driver) await releaseDriver(ride.driver);
   if (ride.coupon && ride.paymentStatus !== 'paid') {
-    await Coupon.updateOne({ _id: ride.coupon, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
+    await Coupon.updateOne(
+      { _id: ride.coupon, usedCount: { $gt: 0 } },
+      { $inc: { usedCount: -1 } },
+    );
   }
   for (const driverId of pendingDrivers) {
-    ioRef?.to(`user:${driverId}`).emit('driver:ride-closed', { rideId: String(ride._id), reason: 'cancelled' });
+    ioRef
+      ?.to(`user:${driverId}`)
+      .emit('driver:ride-closed', { rideId: String(ride._id), reason: 'cancelled' });
   }
 
   let payment = null;
@@ -132,7 +158,11 @@ export async function cancelRide({ rideId, actor, reason }) {
     payment = result;
   }
 
-  emitRide(ride, 'ride:cancelled', { rideId: String(ride._id), cancelledBy: ride.cancelledBy, reason: ride.cancelReason });
+  emitRide(ride, 'ride:cancelled', {
+    rideId: String(ride._id),
+    cancelledBy: ride.cancelledBy,
+    reason: ride.cancelReason,
+  });
   const notifyUser = isRider ? ride.driver : ride.rider;
   if (notifyUser) {
     await notify(notifyUser, {
@@ -183,8 +213,11 @@ export async function completeTrip(rideId, driverId) {
   if (!ride) throw new ApiError(404, 'Ride not found');
   assertTransition(ride.status, 'completed');
 
-  const trailPath = ride.trail.map((point) => point.coordinates).filter((pair) => pair?.length === 2);
-  const actualDistance = trailPath.length > 1 ? Math.round(pathDistanceMeters(trailPath)) : ride.distanceMeters;
+  const trailPath = ride.trail
+    .map((point) => point.coordinates)
+    .filter((pair) => pair?.length === 2);
+  const actualDistance =
+    trailPath.length > 1 ? Math.round(pathDistanceMeters(trailPath)) : ride.distanceMeters;
   const actualDuration = ride.startedAt
     ? Math.max(60, Math.round((Date.now() - ride.startedAt.getTime()) / 1000))
     : ride.durationSeconds;
@@ -247,7 +280,12 @@ export async function addRideMessage({ rideId, user, body }) {
   const message = ride.messages[ride.messages.length - 1];
   const payload = {
     rideId: String(ride._id),
-    message: { id: message.id, senderRole: message.senderRole, body: message.body, createdAt: message.createdAt },
+    message: {
+      id: message.id,
+      senderRole: message.senderRole,
+      body: message.body,
+      createdAt: message.createdAt,
+    },
   };
   ioRef?.to(`user:${ride.rider}`).emit('ride:message', payload);
   ioRef?.to(`user:${ride.driver}`).emit('ride:message', payload);

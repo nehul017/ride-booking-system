@@ -11,7 +11,7 @@ const driverLocationSchema = new mongoose.Schema(
     speed: { type: Number, default: 0 },
     isOnline: { type: Boolean, default: false, index: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 driverLocationSchema.index({ location: '2dsphere' });

@@ -21,7 +21,7 @@ export async function sendSms({ to, body }) {
   const form = new URLSearchParams({ To: to, From: env.twilioFrom, Body: body });
   const response = await fetch(
     `https://api.twilio.com/2010-04-01/Accounts/${env.twilioAccountSid}/Messages.json`,
-    { method: 'POST', headers: { Authorization: `Basic ${auth}` }, body: form }
+    { method: 'POST', headers: { Authorization: `Basic ${auth}` }, body: form },
   );
   return { delivered: response.ok, provider: 'twilio' };
 }

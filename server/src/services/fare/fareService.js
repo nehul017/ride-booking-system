@@ -33,7 +33,8 @@ export function calculateFare({
     if (categoryOk && minOk) {
       if (coupon.type === 'percent') {
         discountCents = Math.round(subtotalCents * (coupon.percentOff / 100));
-        if (coupon.maxDiscountCents) discountCents = Math.min(discountCents, coupon.maxDiscountCents);
+        if (coupon.maxDiscountCents)
+          discountCents = Math.min(discountCents, coupon.maxDiscountCents);
       } else {
         discountCents = coupon.amountOffCents || 0;
       }
@@ -107,12 +108,18 @@ export async function quoteAllCategories({ distanceMeters, durationSeconds, coup
       surgeMultiplier: surge,
       taxRate: settings.taxRate,
       coupon,
-    })
+    }),
   );
   return { settings, coupon, categories };
 }
 
-export async function quoteCategory({ category, distanceMeters, durationSeconds, couponCode, reservedCouponId }) {
+export async function quoteCategory({
+  category,
+  distanceMeters,
+  durationSeconds,
+  couponCode,
+  reservedCouponId,
+}) {
   const [settings, config] = await Promise.all([
     getSettings(),
     FareConfiguration.findOne({ category, active: true }),
@@ -134,7 +141,7 @@ export async function quoteCategory({ category, distanceMeters, durationSeconds,
       taxRate: settings.taxRate,
       coupon,
     }),
-    settings.commissionRate
+    settings.commissionRate,
   );
   return { settings, coupon, fare };
 }

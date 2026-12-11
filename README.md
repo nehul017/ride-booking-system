@@ -33,14 +33,14 @@ Open http://localhost:5173. API docs are at http://localhost:4000/api/docs.
 
 The seed creates an approved driver for each category, online near Midtown Manhattan.
 
-| Portal | Email | Password |
-| --- | --- | --- |
-| Admin | admin@rideflow.local | ChangeMeAdmin123! |
-| Rider | rider@rideflow.local | Rider123! |
-| Economy driver | economy.driver@rideflow.local | Driver123! |
-| Comfort driver | comfort.driver@rideflow.local | Driver123! |
-| Premium driver | premium.driver@rideflow.local | Driver123! |
-| SUV driver | suv.driver@rideflow.local | Driver123! |
+| Portal         | Email                         | Password          |
+| -------------- | ----------------------------- | ----------------- |
+| Admin          | admin@rideflow.local          | ChangeMeAdmin123! |
+| Rider          | rider@rideflow.local          | Rider123!         |
+| Economy driver | economy.driver@rideflow.local | Driver123!        |
+| Comfort driver | comfort.driver@rideflow.local | Driver123!        |
+| Premium driver | premium.driver@rideflow.local | Driver123!        |
+| SUV driver     | suv.driver@rideflow.local     | Driver123!        |
 
 Promo code: `WELCOME10`.
 
@@ -56,12 +56,12 @@ Covers the fare formula, ride status transitions, and two drivers accepting one 
 
 ## Integrations that are wired but inactive without credentials
 
-| Integration | Without credentials | With credentials |
-| --- | --- | --- |
-| Google Maps | Local place search and an estimated driving distance | Places autocomplete and Directions |
-| Stripe | `PAYMENT_PROVIDER=dev` records a paid receipt. No card is charged or stored. | PaymentIntents and signed webhooks |
+| Integration     | Without credentials                                                                                            | With credentials                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Google Maps     | Local place search and an estimated driving distance                                                           | Places autocomplete and Directions                                 |
+| Stripe          | `PAYMENT_PROVIDER=dev` records a paid receipt. No card is charged or stored.                                   | PaymentIntents and signed webhooks                                 |
 | Resend / Twilio | Verification and reset tokens are returned only when `EXPOSE_DEV_TOKENS=true` and `NODE_ENV` is not production | Email or SMS is sent and the token is not included in the response |
-| Stripe Connect | Payouts are an admin ledger | Not executed in this build |
+| Stripe Connect  | Payouts are an admin ledger                                                                                    | Not executed in this build                                         |
 
 Do not treat the development payment button as a live charge.
 

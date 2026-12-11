@@ -63,20 +63,35 @@ test('only one driver can win the same ride offer', async () => {
   const expiresAt = new Date(Date.now() + 60_000);
   const ride = await Ride.create({
     rider: rider._id,
-    pickup: { address: 'Times Square', location: { type: 'Point', coordinates: [-73.9855, 40.758] } },
-    destination: { address: 'Central Park', location: { type: 'Point', coordinates: [-73.9654, 40.7829] } },
+    pickup: {
+      address: 'Times Square',
+      location: { type: 'Point', coordinates: [-73.9855, 40.758] },
+    },
+    destination: {
+      address: 'Central Park',
+      location: { type: 'Point', coordinates: [-73.9654, 40.7829] },
+    },
     category: 'economy',
     status: 'searching',
     distanceMeters: 3200,
     durationSeconds: 720,
-    estimate: { totalCents: 1800, currency: 'usd', driverEarningsCents: 1200, subtotalCents: 1600, discountCents: 0 },
+    estimate: {
+      totalCents: 1800,
+      currency: 'usd',
+      driverEarningsCents: 1200,
+      subtotalCents: 1600,
+      discountCents: 0,
+    },
     offers: [
       { driver: first._id, status: 'pending', expiresAt },
       { driver: second._id, status: 'pending', expiresAt },
     ],
   });
 
-  const results = await Promise.allSettled([acceptRide(String(ride._id), String(first._id)), acceptRide(String(ride._id), String(second._id))]);
+  const results = await Promise.allSettled([
+    acceptRide(String(ride._id), String(first._id)),
+    acceptRide(String(ride._id), String(second._id)),
+  ]);
   const won = results.filter((result) => result.status === 'fulfilled');
   const lost = results.filter((result) => result.status === 'rejected');
   assert.equal(won.length, 1);

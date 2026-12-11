@@ -8,17 +8,21 @@ const placeSchema = new mongoose.Schema(
       coordinates: { type: [Number], required: true },
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const offerSchema = new mongoose.Schema(
   {
     driver: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    status: { type: String, enum: ['pending', 'accepted', 'rejected', 'expired', 'lost'], default: 'pending' },
+    status: {
+      type: String,
+      enum: ['pending', 'accepted', 'rejected', 'expired', 'lost'],
+      default: 'pending',
+    },
     offeredAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, required: true },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const messageSchema = new mongoose.Schema(
@@ -28,7 +32,7 @@ const messageSchema = new mongoose.Schema(
     body: { type: String, required: true, maxlength: 500 },
     createdAt: { type: Date, default: Date.now },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const fareSchema = new mongoose.Schema(
@@ -51,7 +55,7 @@ const fareSchema = new mongoose.Schema(
     driverEarningsCents: Number,
     couponCode: String,
   },
-  { _id: false }
+  { _id: false },
 );
 
 const rideSchema = new mongoose.Schema(
@@ -64,7 +68,15 @@ const rideSchema = new mongoose.Schema(
     category: { type: String, enum: ['economy', 'comfort', 'premium', 'suv'], required: true },
     status: {
       type: String,
-      enum: ['searching', 'accepted', 'arrived', 'in_progress', 'completed', 'cancelled', 'expired'],
+      enum: [
+        'searching',
+        'accepted',
+        'arrived',
+        'in_progress',
+        'completed',
+        'cancelled',
+        'expired',
+      ],
       default: 'searching',
       index: true,
     },
@@ -117,7 +129,7 @@ const rideSchema = new mongoose.Schema(
     completedAt: Date,
     cancelledAt: Date,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 rideSchema.index({ 'pickup.location': '2dsphere' });

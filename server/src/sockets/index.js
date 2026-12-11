@@ -132,7 +132,10 @@ export function initSocket(httpServer) {
         if (!profile.activeRide && profile.isOnline) {
           profile.isOnline = false;
           await DriverLocation.updateOne({ driver: socket.user.id }, { isOnline: false });
-          io.to('admin:live').emit('admin:driver-location-update', { driverId: socket.user.id, online: false });
+          io.to('admin:live').emit('admin:driver-location-update', {
+            driverId: socket.user.id,
+            online: false,
+          });
         } else if (profile.activeRide) {
           io.to('admin:live').emit('admin:live-ride-update', {
             rideId: String(profile.activeRide),

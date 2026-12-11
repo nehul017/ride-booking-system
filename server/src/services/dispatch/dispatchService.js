@@ -109,12 +109,16 @@ export async function offerNextWave(rideId) {
   const ride = await Ride.findById(rideId);
   if (!ride || ride.status !== 'searching') return null;
 
-  const pending = ride.offers.some((offer) => offer.status === 'pending' && offer.expiresAt > new Date());
+  const pending = ride.offers.some(
+    (offer) => offer.status === 'pending' && offer.expiresAt > new Date(),
+  );
   if (pending) return ride;
 
   const offeredIds = new Set(ride.offers.map((offer) => String(offer.driver)));
   const radius = ride.dispatch?.radiusMeters || settings.matchRadiusMeters;
-  const candidates = (await findCandidates(ride, radius)).filter((item) => !offeredIds.has(String(item.driver)));
+  const candidates = (await findCandidates(ride, radius)).filter(
+    (item) => !offeredIds.has(String(item.driver)),
+  );
 
   if (!candidates.length) {
     const attempt = (ride.dispatch?.attempt || 0) + 1;
@@ -193,7 +197,9 @@ export async function acceptRide(rideId, driverId) {
       _id: rideId,
       status: 'searching',
       driver: null,
-      offers: { $elemMatch: { driver: driverObjectId, status: 'pending', expiresAt: { $gt: new Date() } } },
+      offers: {
+        $elemMatch: { driver: driverObjectId, status: 'pending', expiresAt: { $gt: new Date() } },
+      },
     },
     {
       $set: {
@@ -208,7 +214,7 @@ export async function acceptRide(rideId, driverId) {
     {
       new: true,
       arrayFilters: [{ 'current.driver': driverObjectId, 'current.status': 'pending' }],
-    }
+    },
   );
 
   if (!claimed) {
@@ -230,7 +236,7 @@ export async function acceptRide(rideId, driverId) {
     ? await DriverProfile.findOneAndUpdate(
         { user: driverObjectId, verificationStatus: 'approved', isOnline: true, activeRide: null },
         { $set: { activeRide: claimed._id } },
-        { new: true }
+        { new: true },
       )
     : null;
 
@@ -241,7 +247,7 @@ export async function acceptRide(rideId, driverId) {
         $set: { driver: null, status: 'searching', 'offers.$[current].status': 'rejected' },
         $unset: { otpHash: 1, startPin: 1, acceptedAt: 1, vehicle: 1 },
       },
-      { arrayFilters: [{ 'current.driver': driverObjectId }] }
+      { arrayFilters: [{ 'current.driver': driverObjectId }] },
     );
     throw new ApiError(409, 'You cannot accept this ride right now');
   }
@@ -255,7 +261,7 @@ export async function acceptRide(rideId, driverId) {
       },
       $push: { timeline: { status: 'accepted', at: new Date(), actor: driverObjectId } },
     },
-    { arrayFilters: [{ 'others.driver': { $ne: driverObjectId }, 'others.status': 'pending' }] }
+    { arrayFilters: [{ 'others.driver': { $ne: driverObjectId }, 'others.status': 'pending' }] },
   );
 
   const ride = await Ride.findById(rideId)
@@ -264,15 +270,26 @@ export async function acceptRide(rideId, driverId) {
     .populate('vehicle');
 
   const driverCard = await driverCardFor(ride);
-  emitToUser(ride.rider._id, 'ride:driver-assigned', { rideId: String(ride._id), driver: driverCard, startPin: pin });
+  emitToUser(ride.rider._id, 'ride:driver-assigned', {
+    rideId: String(ride._id),
+    driver: driverCard,
+    startPin: pin,
+  });
   emitToRide(ride._id, 'ride:driver-assigned', { rideId: String(ride._id), driver: driverCard });
   for (const offer of ride.offers) {
     if (String(offer.driver) !== String(driverId) && offer.status === 'lost') {
-      emitToUser(offer.driver, 'driver:ride-closed', { rideId: String(ride._id), reason: 'assigned' });
+      emitToUser(offer.driver, 'driver:ride-closed', {
+        rideId: String(ride._id),
+        reason: 'assigned',
+      });
     }
   }
   emitToUser(driverId, 'driver:ride-assigned', { rideId: String(ride._id), startRequired: true });
-  emitAdmin('admin:live-ride-update', { rideId: String(ride._id), status: 'accepted', driverId: String(driverId) });
+  emitAdmin('admin:live-ride-update', {
+    rideId: String(ride._id),
+    status: 'accepted',
+    driverId: String(driverId),
+  });
   await notify(ride.rider._id, {
     type: 'ride.assigned',
     title: 'Driver assigned',
@@ -290,11 +307,13 @@ export async function rejectRide(rideId, driverId, reason = 'rejected') {
       offers: { $elemMatch: { driver: driverId, status: 'pending' } },
     },
     { $set: { 'offers.$.status': reason === 'expired' ? 'expired' : 'rejected' } },
-    { new: true }
+    { new: true },
   );
   if (!ride) throw new ApiError(404, 'No pending request found');
   emitToUser(driverId, 'driver:ride-closed', { rideId: String(rideId), reason });
-  const stillPending = ride.offers.some((offer) => offer.status === 'pending' && offer.expiresAt > new Date());
+  const stillPending = ride.offers.some(
+    (offer) => offer.status === 'pending' && offer.expiresAt > new Date(),
+  );
   if (!stillPending) await offerNextWave(ride._id);
   return ride;
 }
@@ -311,11 +330,16 @@ export async function expireOffers() {
       if (offer.status === 'pending' && offer.expiresAt <= now) {
         offer.status = 'expired';
         changed = true;
-        emitToUser(offer.driver, 'driver:ride-closed', { rideId: String(ride._id), reason: 'expired' });
+        emitToUser(offer.driver, 'driver:ride-closed', {
+          rideId: String(ride._id),
+          reason: 'expired',
+        });
       }
     }
     if (changed) await ride.save();
-    const stillPending = ride.offers.some((offer) => offer.status === 'pending' && offer.expiresAt > now);
+    const stillPending = ride.offers.some(
+      (offer) => offer.status === 'pending' && offer.expiresAt > now,
+    );
     if (!stillPending && ride.status === 'searching') {
       await offerNextWave(ride._id);
     }

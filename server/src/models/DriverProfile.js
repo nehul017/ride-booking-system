@@ -6,9 +6,13 @@ const documentSchema = new mongoose.Schema(
     originalName: String,
     mimeType: String,
     uploadedAt: Date,
-    status: { type: String, enum: ['missing', 'uploaded', 'approved', 'rejected'], default: 'missing' },
+    status: {
+      type: String,
+      enum: ['missing', 'uploaded', 'approved', 'rejected'],
+      default: 'missing',
+    },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const driverProfileSchema = new mongoose.Schema(
@@ -36,7 +40,7 @@ const driverProfileSchema = new mongoose.Schema(
     lifetimeEarningsCents: { type: Number, default: 0 },
     stripeAccountId: String,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 driverProfileSchema.index({ verificationStatus: 1, isOnline: 1, activeRide: 1 });

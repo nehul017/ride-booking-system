@@ -9,7 +9,7 @@ const reviewSchema = new mongoose.Schema(
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, maxlength: 500, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 reviewSchema.index({ ride: 1, reviewer: 1 }, { unique: true });

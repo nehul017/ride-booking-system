@@ -23,7 +23,7 @@ const paymentSchema = new mongoose.Schema(
     refundedCents: { type: Number, default: 0 },
     paidAt: Date,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const Payment = mongoose.model('Payment', paymentSchema);

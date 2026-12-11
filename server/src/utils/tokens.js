@@ -9,9 +9,13 @@ export function signAccessToken(user) {
 }
 
 export function signRefreshToken(user, jti) {
-  return jwt.sign({ sub: String(user._id), role: user.role, type: 'refresh', jti }, env.jwtRefreshSecret, {
-    expiresIn: env.jwtRefreshExpires,
-  });
+  return jwt.sign(
+    { sub: String(user._id), role: user.role, type: 'refresh', jti },
+    env.jwtRefreshSecret,
+    {
+      expiresIn: env.jwtRefreshExpires,
+    },
+  );
 }
 
 export function verifyAccessToken(token) {

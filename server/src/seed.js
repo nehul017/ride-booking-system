@@ -15,17 +15,105 @@ import { Vehicle } from './models/Vehicle.js';
 import { toPoint } from './utils/geo.js';
 
 const fares = [
-  { category: 'economy', displayName: 'Economy', description: 'Everyday rides for up to 4 passengers', baseFareCents: 300, perMileCents: 150, perMinuteCents: 25, bookingFeeCents: 100, minimumFareCents: 600, cancellationFeeCents: 500, seats: 4 },
-  { category: 'comfort', displayName: 'Comfort', description: 'Newer cars with extra legroom', baseFareCents: 500, perMileCents: 200, perMinuteCents: 35, bookingFeeCents: 150, minimumFareCents: 900, cancellationFeeCents: 600, seats: 4 },
-  { category: 'premium', displayName: 'Premium', description: 'High-end sedans', baseFareCents: 800, perMileCents: 300, perMinuteCents: 50, bookingFeeCents: 200, minimumFareCents: 1400, cancellationFeeCents: 800, seats: 4 },
-  { category: 'suv', displayName: 'SUV', description: 'Room for the whole group', baseFareCents: 1000, perMileCents: 350, perMinuteCents: 60, bookingFeeCents: 250, minimumFareCents: 1800, cancellationFeeCents: 900, seats: 6 },
+  {
+    category: 'economy',
+    displayName: 'Economy',
+    description: 'Everyday rides for up to 4 passengers',
+    baseFareCents: 300,
+    perMileCents: 150,
+    perMinuteCents: 25,
+    bookingFeeCents: 100,
+    minimumFareCents: 600,
+    cancellationFeeCents: 500,
+    seats: 4,
+  },
+  {
+    category: 'comfort',
+    displayName: 'Comfort',
+    description: 'Newer cars with extra legroom',
+    baseFareCents: 500,
+    perMileCents: 200,
+    perMinuteCents: 35,
+    bookingFeeCents: 150,
+    minimumFareCents: 900,
+    cancellationFeeCents: 600,
+    seats: 4,
+  },
+  {
+    category: 'premium',
+    displayName: 'Premium',
+    description: 'High-end sedans',
+    baseFareCents: 800,
+    perMileCents: 300,
+    perMinuteCents: 50,
+    bookingFeeCents: 200,
+    minimumFareCents: 1400,
+    cancellationFeeCents: 800,
+    seats: 4,
+  },
+  {
+    category: 'suv',
+    displayName: 'SUV',
+    description: 'Room for the whole group',
+    baseFareCents: 1000,
+    perMileCents: 350,
+    perMinuteCents: 60,
+    bookingFeeCents: 250,
+    minimumFareCents: 1800,
+    cancellationFeeCents: 900,
+    seats: 6,
+  },
 ];
 
 const drivers = [
-  { email: 'economy.driver@rideflow.local', firstName: 'Maya', lastName: 'Chen', category: 'economy', plate: 'ECO1001', make: 'Toyota', model: 'Corolla', color: 'Silver', lat: 40.758, lng: -73.9855 },
-  { email: 'comfort.driver@rideflow.local', firstName: 'Andre', lastName: 'Brooks', category: 'comfort', plate: 'COM2002', make: 'Honda', model: 'Accord', color: 'Black', lat: 40.7484, lng: -73.9857 },
-  { email: 'premium.driver@rideflow.local', firstName: 'Lena', lastName: 'Park', category: 'premium', plate: 'PRM3003', make: 'BMW', model: '5 Series', color: 'White', lat: 40.7527, lng: -73.9772 },
-  { email: 'suv.driver@rideflow.local', firstName: 'Chris', lastName: 'Nguyen', category: 'suv', plate: 'SUV4004', make: 'Chevrolet', model: 'Suburban', color: 'Blue', lat: 40.7506, lng: -73.9935 },
+  {
+    email: 'economy.driver@rideflow.local',
+    firstName: 'Maya',
+    lastName: 'Chen',
+    category: 'economy',
+    plate: 'ECO1001',
+    make: 'Toyota',
+    model: 'Corolla',
+    color: 'Silver',
+    lat: 40.758,
+    lng: -73.9855,
+  },
+  {
+    email: 'comfort.driver@rideflow.local',
+    firstName: 'Andre',
+    lastName: 'Brooks',
+    category: 'comfort',
+    plate: 'COM2002',
+    make: 'Honda',
+    model: 'Accord',
+    color: 'Black',
+    lat: 40.7484,
+    lng: -73.9857,
+  },
+  {
+    email: 'premium.driver@rideflow.local',
+    firstName: 'Lena',
+    lastName: 'Park',
+    category: 'premium',
+    plate: 'PRM3003',
+    make: 'BMW',
+    model: '5 Series',
+    color: 'White',
+    lat: 40.7527,
+    lng: -73.9772,
+  },
+  {
+    email: 'suv.driver@rideflow.local',
+    firstName: 'Chris',
+    lastName: 'Nguyen',
+    category: 'suv',
+    plate: 'SUV4004',
+    make: 'Chevrolet',
+    model: 'Suburban',
+    color: 'Blue',
+    lat: 40.7506,
+    lng: -73.9935,
+  },
 ];
 
 async function upsertUser({ email, password, firstName, lastName, role, phone }) {
@@ -43,7 +131,7 @@ async function upsertUser({ email, password, firstName, lastName, role, phone })
       phoneVerified: true,
       status: 'active',
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, new: true, setDefaultsOnInsert: true },
   );
   return user;
 }
@@ -53,7 +141,10 @@ async function seed() {
   if (!fs.existsSync(env.uploadDir)) fs.mkdirSync(env.uploadDir, { recursive: true });
   const placeholder = path.join(env.uploadDir, 'seed-placeholder.pdf');
   if (!fs.existsSync(placeholder)) {
-    fs.writeFileSync(placeholder, 'RideFlow seed document. Replace with a real upload in the driver portal.');
+    fs.writeFileSync(
+      placeholder,
+      'RideFlow seed document. Replace with a real upload in the driver portal.',
+    );
   }
 
   await PlatformSettings.findOneAndUpdate({ key: 'default' }, { key: 'default' }, { upsert: true });
@@ -71,7 +162,7 @@ async function seed() {
       usageLimit: 1000,
       active: true,
     },
-    { upsert: true }
+    { upsert: true },
   );
 
   const [adminFirst, adminLast] = env.adminName.split(' ');
@@ -97,11 +188,19 @@ async function seed() {
     {
       user: rider._id,
       favoriteLocations: [
-        { label: 'Home', address: 'Times Square, Manhattan, NY', location: toPoint(-73.9855, 40.758) },
-        { label: 'Work', address: '20 W 34th St, New York, NY', location: toPoint(-73.9857, 40.7484) },
+        {
+          label: 'Home',
+          address: 'Times Square, Manhattan, NY',
+          location: toPoint(-73.9855, 40.758),
+        },
+        {
+          label: 'Work',
+          address: '20 W 34th St, New York, NY',
+          location: toPoint(-73.9857, 40.7484),
+        },
       ],
     },
-    { upsert: true }
+    { upsert: true },
   );
 
   for (const driver of drivers) {
@@ -126,7 +225,7 @@ async function seed() {
         seats: driver.category === 'suv' ? 6 : 4,
         status: 'active',
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
     const document = {
       filename: 'seed-placeholder.pdf',
@@ -143,21 +242,28 @@ async function seed() {
         isOnline: true,
         vehicle: vehicle._id,
         activeRide: null,
-        documents: { license: document, registration: document, insurance: document, photo: document },
+        documents: {
+          license: document,
+          registration: document,
+          insurance: document,
+          photo: document,
+        },
       },
-      { upsert: true }
+      { upsert: true },
     );
     await DriverLocation.findOneAndUpdate(
       { driver: user._id },
       { driver: user._id, location: toPoint(driver.lng, driver.lat), isOnline: true, heading: 90 },
-      { upsert: true }
+      { upsert: true },
     );
   }
 
   console.log('Seed complete.');
   console.log(`Admin  ${env.adminEmail} / ${env.adminPassword}`);
   console.log('Rider  rider@rideflow.local / Rider123!');
-  console.log('Drivers economy.driver@rideflow.local and comfort/premium/suv variants / Driver123!');
+  console.log(
+    'Drivers economy.driver@rideflow.local and comfort/premium/suv variants / Driver123!',
+  );
   console.log('Demo drivers are online near Midtown Manhattan.');
   process.exit(0);
 }

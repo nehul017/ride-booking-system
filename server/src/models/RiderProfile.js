@@ -9,7 +9,7 @@ const favoriteSchema = new mongoose.Schema(
       coordinates: { type: [Number], required: true },
     },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const paymentMethodSchema = new mongoose.Schema(
@@ -22,7 +22,7 @@ const paymentMethodSchema = new mongoose.Schema(
     expYear: Number,
     isDefault: { type: Boolean, default: false },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const riderProfileSchema = new mongoose.Schema(
@@ -34,7 +34,7 @@ const riderProfileSchema = new mongoose.Schema(
     ratingAvg: { type: Number, default: 5, min: 0, max: 5 },
     ratingCount: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const RiderProfile = mongoose.model('RiderProfile', riderProfileSchema);

@@ -14,7 +14,7 @@ const platformSettingsSchema = new mongoose.Schema(
     offerBatchSize: { type: Number, default: 3, min: 1, max: 10 },
     radiusGrowthFactor: { type: Number, default: 1.4, min: 1, max: 3 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const PlatformSettings = mongoose.model('PlatformSettings', platformSettingsSchema);

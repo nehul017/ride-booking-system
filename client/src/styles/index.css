@@ -9,7 +9,10 @@ body {
   color: #101828;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 

@@ -53,7 +53,14 @@ test('surge, percent promo, and commission are applied on the server formula', (
     durationSeconds: 600,
     surgeMultiplier: 1.5,
     taxRate: 0.1,
-    coupon: { code: 'WELCOME10', type: 'percent', percentOff: 10, maxDiscountCents: 500, categories: [], minSubtotalCents: 0 },
+    coupon: {
+      code: 'WELCOME10',
+      type: 'percent',
+      percentOff: 10,
+      maxDiscountCents: 500,
+      categories: [],
+      minSubtotalCents: 0,
+    },
   });
   assert.equal(fare.surgeAmountCents, 400);
   assert.equal(fare.subtotalCents, 1200);

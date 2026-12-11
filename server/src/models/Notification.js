@@ -9,7 +9,7 @@ const notificationSchema = new mongoose.Schema(
     data: { type: mongoose.Schema.Types.Mixed, default: {} },
     readAt: Date,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 notificationSchema.index({ user: 1, createdAt: -1 });

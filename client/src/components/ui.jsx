@@ -25,10 +25,15 @@ export function Field({ label, error, children }) {
   );
 }
 
-export const inputClass = 'w-full rounded-2xl border border-line bg-white px-3.5 py-3 text-sm outline-none ring-tide/30 focus:ring-4';
+export const inputClass =
+  'w-full rounded-2xl border border-line bg-white px-3.5 py-3 text-sm outline-none ring-tide/30 focus:ring-4';
 
 export function Card({ children, className = '' }) {
-  return <section className={`rounded-3xl border border-line bg-white shadow-card ${className}`}>{children}</section>;
+  return (
+    <section className={`rounded-3xl border border-line bg-white shadow-card ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export function Badge({ children, tone = 'slate' }) {
@@ -39,7 +44,11 @@ export function Badge({ children, tone = 'slate' }) {
     red: 'bg-red-50 text-red-700',
     tide: 'bg-teal-50 text-tide',
   };
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return (
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>
+      {children}
+    </span>
+  );
 }
 
 export function Spinner({ label = 'Loading' }) {
@@ -61,7 +70,11 @@ export function Empty({ title, body }) {
 }
 
 export function Alert({ children, tone = 'red' }) {
-  const tones = { red: 'bg-red-50 text-red-700', green: 'bg-emerald-50 text-emerald-800', amber: 'bg-amber-50 text-amber-900' };
+  const tones = {
+    red: 'bg-red-50 text-red-700',
+    green: 'bg-emerald-50 text-emerald-800',
+    amber: 'bg-amber-50 text-amber-900',
+  };
   return <div className={`rounded-2xl px-4 py-3 text-sm ${tones[tone]}`}>{children}</div>;
 }
 

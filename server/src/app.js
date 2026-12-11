@@ -22,13 +22,13 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(
-  helmet({
-    // Google Maps, Stripe.js, and Swagger UI need external or inline scripts.
-    // The rest of Helmet stays on. Tighten this policy when those domains are fixed.
-    contentSecurityPolicy: false,
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
-  })
-);
+    helmet({
+      // Google Maps, Stripe.js, and Swagger UI need external or inline scripts.
+      // The rest of Helmet stays on. Tighten this policy when those domains are fixed.
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(cors({ origin: env.clientOrigin, credentials: true }));
   app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
   app.post(
@@ -37,12 +37,19 @@ export function createApp() {
     asyncHandler(async (req, res) => {
       const event = await handleStripeEvent(req.body, req.headers['stripe-signature']);
       res.json({ received: true, type: event.type });
-    })
+    }),
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   app.use(sanitizeInput);
-  app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }));
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 600,
+      standardHeaders: true,
+      legacyHeaders: false,
+    }),
+  );
 
   app.get('/api/health', (_req, res) => {
     res.json({

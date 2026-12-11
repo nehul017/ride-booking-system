@@ -23,28 +23,41 @@ import { sendOk } from '../utils/apiResponse.js';
 import { parsePage } from '../utils/pagination.js';
 
 export const overview = asyncHandler(async (_req, res) => {
-  const [riders, drivers, activeDrivers, pendingDrivers, rides, ongoing, completed, cancelled, payments, settings] =
-    await Promise.all([
-      User.countDocuments({ role: 'rider' }),
-      User.countDocuments({ role: 'driver' }),
-      DriverProfile.countDocuments({ isOnline: true, verificationStatus: 'approved' }),
-      DriverProfile.countDocuments({ verificationStatus: 'pending' }),
-      Ride.countDocuments(),
-      Ride.countDocuments({ status: { $in: ['searching', 'accepted', 'arrived', 'in_progress'] } }),
-      Ride.countDocuments({ status: 'completed' }),
-      Ride.countDocuments({ status: 'cancelled' }),
-      Payment.aggregate([
-        { $match: { status: 'paid' } },
-        { $group: { _id: null, total: { $sum: '$amountCents' }, count: { $sum: 1 } } },
-      ]),
-      getSettings(),
-    ]);
+  const [
+    riders,
+    drivers,
+    activeDrivers,
+    pendingDrivers,
+    rides,
+    ongoing,
+    completed,
+    cancelled,
+    payments,
+    settings,
+  ] = await Promise.all([
+    User.countDocuments({ role: 'rider' }),
+    User.countDocuments({ role: 'driver' }),
+    DriverProfile.countDocuments({ isOnline: true, verificationStatus: 'approved' }),
+    DriverProfile.countDocuments({ verificationStatus: 'pending' }),
+    Ride.countDocuments(),
+    Ride.countDocuments({ status: { $in: ['searching', 'accepted', 'arrived', 'in_progress'] } }),
+    Ride.countDocuments({ status: 'completed' }),
+    Ride.countDocuments({ status: 'cancelled' }),
+    Payment.aggregate([
+      { $match: { status: 'paid' } },
+      { $group: { _id: null, total: { $sum: '$amountCents' }, count: { $sum: 1 } } },
+    ]),
+    getSettings(),
+  ]);
   const paid = payments[0]?.total || 0;
   const commission = await Ride.aggregate([
     { $match: { status: 'completed', paymentStatus: { $in: ['paid', 'waived'] } } },
     { $group: { _id: null, total: { $sum: '$finalFare.commissionCents' } } },
   ]);
-  const recent = await Ride.find().sort({ createdAt: -1 }).limit(8).populate('rider', 'firstName lastName');
+  const recent = await Ride.find()
+    .sort({ createdAt: -1 })
+    .limit(8)
+    .populate('rider', 'firstName lastName');
   sendOk(res, {
     riders,
     drivers,
@@ -73,7 +86,13 @@ export const analytics = asyncHandler(async (_req, res) => {
         rides: { $sum: 1 },
         completed: { $sum: { $cond: [{ $eq: ['$status', 'completed'] }, 1, 0] } },
         revenueCents: {
-          $sum: { $cond: [{ $eq: ['$status', 'completed'] }, { $ifNull: ['$finalFare.totalCents', 0] }, 0] },
+          $sum: {
+            $cond: [
+              { $eq: ['$status', 'completed'] },
+              { $ifNull: ['$finalFare.totalCents', 0] },
+              0,
+            ],
+          },
         },
       },
     },
@@ -107,7 +126,10 @@ export const setUserStatus = asyncHandler(async (req, res) => {
   user.status = req.body.status;
   await user.save();
   if (user.role === 'driver' && req.body.status === 'suspended') {
-    await DriverProfile.updateOne({ user: user._id }, { isOnline: false, verificationStatus: 'suspended' });
+    await DriverProfile.updateOne(
+      { user: user._id },
+      { isOnline: false, verificationStatus: 'suspended' },
+    );
     await DriverLocation.updateOne({ driver: user._id }, { isOnline: false });
   }
   await audit(req, 'user.status', 'User', user._id, { status: user.status });
@@ -117,9 +139,15 @@ export const setUserStatus = asyncHandler(async (req, res) => {
 export const listDrivers = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePage(req.query);
   const filter = {};
-  if (req.query.verificationStatus) filter.verificationStatus = String(req.query.verificationStatus);
+  if (req.query.verificationStatus)
+    filter.verificationStatus = String(req.query.verificationStatus);
   const [items, total] = await Promise.all([
-    DriverProfile.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).populate('user', 'firstName lastName email phone status').populate('vehicle'),
+    DriverProfile.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('user', 'firstName lastName email phone status')
+      .populate('vehicle'),
     DriverProfile.countDocuments(filter),
   ]);
   sendOk(res, items, { page, limit, total });
@@ -131,7 +159,8 @@ export const decideDriver = asyncHandler(async (req, res) => {
   if (req.body.decision === 'approved') {
     const docs = ['license', 'registration', 'insurance', 'photo'];
     const ready = docs.every((key) => profile.documents[key]?.filename);
-    if (!ready || !profile.vehicle) throw new ApiError(400, 'Vehicle and all documents are required before approval');
+    if (!ready || !profile.vehicle)
+      throw new ApiError(400, 'Vehicle and all documents are required before approval');
     docs.forEach((key) => {
       profile.documents[key].status = 'approved';
     });
@@ -160,12 +189,19 @@ export const adminDocument = asyncHandler(async (req, res) => {
 });
 
 export const listVehicles = asyncHandler(async (req, res) => {
-  const vehicles = await Vehicle.find().sort({ createdAt: -1 }).limit(200).populate('driver', 'firstName lastName email');
+  const vehicles = await Vehicle.find()
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .populate('driver', 'firstName lastName email');
   sendOk(res, vehicles);
 });
 
 export const setVehicleStatus = asyncHandler(async (req, res) => {
-  const vehicle = await Vehicle.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+  const vehicle = await Vehicle.findByIdAndUpdate(
+    req.params.id,
+    { status: req.body.status },
+    { new: true },
+  );
   if (!vehicle) throw new ApiError(404, 'Vehicle not found');
   await audit(req, 'vehicle.status', 'Vehicle', vehicle._id, { status: vehicle.status });
   sendOk(res, vehicle);
@@ -176,7 +212,12 @@ export const listRides = asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.status) filter.status = String(req.query.status);
   const [items, total] = await Promise.all([
-    Ride.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('rider', 'firstName lastName').populate('driver', 'firstName lastName'),
+    Ride.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('rider', 'firstName lastName')
+      .populate('driver', 'firstName lastName'),
     Ride.countDocuments(filter),
   ]);
   sendOk(res, items, { page, limit, total });
@@ -190,7 +231,10 @@ export const adminRide = asyncHandler(async (req, res) => {
 
 export const liveMap = asyncHandler(async (_req, res) => {
   const [drivers, rides] = await Promise.all([
-    DriverLocation.find({ isOnline: true }).populate({ path: 'driver', select: 'firstName lastName' }),
+    DriverLocation.find({ isOnline: true }).populate({
+      path: 'driver',
+      select: 'firstName lastName',
+    }),
     Ride.find({ status: { $in: ['searching', 'accepted', 'arrived', 'in_progress'] } })
       .populate('rider', 'firstName')
       .populate('driver', 'firstName'),
@@ -213,7 +257,11 @@ export const listFares = asyncHandler(async (_req, res) => {
 });
 
 export const updateFare = asyncHandler(async (req, res) => {
-  const fare = await FareConfiguration.findOneAndUpdate({ category: req.params.category }, req.body, { new: true });
+  const fare = await FareConfiguration.findOneAndUpdate(
+    { category: req.params.category },
+    req.body,
+    { new: true },
+  );
   if (!fare) throw new ApiError(404, 'Category not found');
   await audit(req, 'fare.update', 'FareConfiguration', fare._id, req.body);
   sendOk(res, fare);
@@ -224,7 +272,10 @@ export const getPlatformSettings = asyncHandler(async (_req, res) => {
 });
 
 export const updatePlatformSettings = asyncHandler(async (req, res) => {
-  const settings = await PlatformSettings.findOneAndUpdate({ key: 'default' }, req.body, { new: true, upsert: true });
+  const settings = await PlatformSettings.findOneAndUpdate({ key: 'default' }, req.body, {
+    new: true,
+    upsert: true,
+  });
   await audit(req, 'settings.update', 'PlatformSettings', settings._id, req.body);
   sendOk(res, settings);
 });
@@ -265,7 +316,10 @@ export const refund = asyncHandler(async (req, res) => {
 });
 
 export const listPayouts = asyncHandler(async (_req, res) => {
-  const payouts = await Payout.find().sort({ createdAt: -1 }).limit(100).populate('driver', 'firstName lastName email');
+  const payouts = await Payout.find()
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .populate('driver', 'firstName lastName email');
   sendOk(res, payouts);
 });
 
@@ -299,14 +353,22 @@ export const markPayout = asyncHandler(async (req, res) => {
 });
 
 export const listReviews = asyncHandler(async (_req, res) => {
-  const reviews = await Review.find().sort({ createdAt: -1 }).limit(100).populate('reviewer', 'firstName lastName').populate('reviewee', 'firstName lastName');
+  const reviews = await Review.find()
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .populate('reviewer', 'firstName lastName')
+    .populate('reviewee', 'firstName lastName');
   sendOk(res, reviews);
 });
 
 export const listAudit = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePage(req.query);
   const [items, total] = await Promise.all([
-    AuditLog.find().sort({ createdAt: -1 }).skip(skip).limit(limit).populate('actor', 'firstName lastName email role'),
+    AuditLog.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('actor', 'firstName lastName email role'),
     AuditLog.countDocuments(),
   ]);
   sendOk(res, items, { page, limit, total });
@@ -319,8 +381,13 @@ export const exportRides = asyncHandler(async (req, res) => {
     if (req.query.from) filter.createdAt.$gte = new Date(String(req.query.from));
     if (req.query.to) filter.createdAt.$lte = new Date(String(req.query.to));
   }
-  const rides = await Ride.find(filter).sort({ createdAt: -1 }).limit(5000).populate('rider', 'email').populate('driver', 'email');
-  const header = 'id,createdAt,status,category,rider,driver,distanceMeters,totalCents,paymentStatus';
+  const rides = await Ride.find(filter)
+    .sort({ createdAt: -1 })
+    .limit(5000)
+    .populate('rider', 'email')
+    .populate('driver', 'email');
+  const header =
+    'id,createdAt,status,category,rider,driver,distanceMeters,totalCents,paymentStatus';
   const lines = rides.map((ride) =>
     [
       ride.id,
@@ -332,7 +399,7 @@ export const exportRides = asyncHandler(async (req, res) => {
       ride.actualDistanceMeters || ride.distanceMeters,
       ride.finalFare?.totalCents || ride.estimate?.totalCents || 0,
       ride.paymentStatus,
-    ].join(',')
+    ].join(','),
   );
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', 'attachment; filename="rides.csv"');

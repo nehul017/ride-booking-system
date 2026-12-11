@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertTransition, driverCanCancel, riderCanCancel } from '../src/services/ride/rideState.js';
+import {
+  assertTransition,
+  driverCanCancel,
+  riderCanCancel,
+} from '../src/services/ride/rideState.js';
 
 test('ride transitions follow the booking workflow', () => {
   assert.doesNotThrow(() => assertTransition('searching', 'accepted'));

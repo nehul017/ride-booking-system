@@ -84,7 +84,10 @@ export async function markPaymentPaid(payment, { chargeId } = {}) {
     await ride.save();
     const earnings = ride.finalFare?.driverEarningsCents || ride.estimate?.driverEarningsCents || 0;
     if (payment.kind === 'trip' && ride.driver && earnings > 0) {
-      await DriverProfile.updateOne({ user: ride.driver }, { $inc: { lifetimeEarningsCents: earnings } });
+      await DriverProfile.updateOne(
+        { user: ride.driver },
+        { $inc: { lifetimeEarningsCents: earnings } },
+      );
     }
     await notify(ride.rider, {
       type: 'payment.paid',
@@ -119,7 +122,8 @@ export async function refundPayment(payment, amountCents, actorNote) {
   }
   if (payment.provider === 'stripe') {
     const stripe = getStripe();
-    if (!stripe || !payment.stripePaymentIntentId) throw new ApiError(400, 'Stripe payment is missing an intent');
+    if (!stripe || !payment.stripePaymentIntentId)
+      throw new ApiError(400, 'Stripe payment is missing an intent');
     await stripe.refunds.create({
       payment_intent: payment.stripePaymentIntentId,
       amount,
@@ -162,7 +166,8 @@ export async function listSavedMethods(userId) {
 }
 
 export async function addDevPaymentMethod(userId, { brand = 'Visa', last4 = '4242' }) {
-  if (paymentMode() !== 'dev') throw new ApiError(400, 'Use Stripe setup when live payments are enabled');
+  if (paymentMode() !== 'dev')
+    throw new ApiError(400, 'Use Stripe setup when live payments are enabled');
   if (!/^\d{4}$/.test(last4)) throw new ApiError(400, 'Enter only the last 4 digits');
   const profile = await RiderProfile.findOne({ user: userId });
   if (!profile) throw new ApiError(404, 'Rider profile not found');

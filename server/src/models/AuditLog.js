@@ -9,7 +9,7 @@ const auditLogSchema = new mongoose.Schema(
     meta: { type: mongoose.Schema.Types.Mixed, default: {} },
     ip: String,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 auditLogSchema.index({ createdAt: -1 });

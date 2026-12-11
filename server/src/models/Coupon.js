@@ -15,7 +15,7 @@ const couponSchema = new mongoose.Schema(
     active: { type: Boolean, default: true },
     categories: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const Coupon = mongoose.model('Coupon', couponSchema);

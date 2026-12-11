@@ -8,7 +8,12 @@ export const registerSchema = z.object({
     lastName: z.string().trim().min(1).max(60),
     email: z.string().email(),
     phone: z.string().trim().min(8).max(20).optional().or(z.literal('')),
-    password: z.string().min(8).max(72).regex(/[A-Za-z]/, 'Include a letter').regex(/\d/, 'Include a number'),
+    password: z
+      .string()
+      .min(8)
+      .max(72)
+      .regex(/[A-Za-z]/, 'Include a letter')
+      .regex(/\d/, 'Include a number'),
     role: z.enum(['rider', 'driver']),
   }),
 });
@@ -40,7 +45,12 @@ export const forgotSchema = z.object({
 export const resetSchema = z.object({
   body: z.object({
     token: z.string().min(10),
-    password: z.string().min(8).max(72).regex(/[A-Za-z]/).regex(/\d/),
+    password: z
+      .string()
+      .min(8)
+      .max(72)
+      .regex(/[A-Za-z]/)
+      .regex(/\d/),
   }),
 });
 

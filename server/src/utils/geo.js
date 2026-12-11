@@ -18,10 +18,7 @@ export function interpolatePath(start, end, steps = 24) {
   const points = [];
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;
-    points.push([
-      start[0] + (end[0] - start[0]) * t,
-      start[1] + (end[1] - start[1]) * t,
-    ]);
+    points.push([start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t]);
   }
   return points;
 }
@@ -40,5 +37,12 @@ export function estimateDurationSeconds(distanceMeters) {
 }
 
 export function isValidCoord(lat, lng) {
-  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+  );
 }
